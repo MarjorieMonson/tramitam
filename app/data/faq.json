@@ -1,0 +1,58 @@
+[
+  {
+    "id": "constancia",
+    "tramite": "Constancia de estudios",
+    "palabras_clave": ["constancia", "estudios", "inscrito", "comprobante", "visa", "beca", "imss"],
+    "respuesta": "Puedes solicitar una constancia de estudios desde TrámITAM (opción 'Nueva solicitud' > 'Constancia de estudios'). Indica el motivo (beca, visa, IMSS, trabajo). Servicios Escolares la revisa y te avisamos cuando esté lista para descargar o recoger.",
+    "requiere_solicitud": true
+  },
+  {
+    "id": "kardex",
+    "tramite": "Historial académico (kárdex)",
+    "palabras_clave": ["kardex", "kárdex", "historial", "calificaciones", "promedio", "certificado", "materias"],
+    "respuesta": "El historial académico se solicita como 'Historial académico' en TrámITAM. Si lo necesitas con firma oficial, márcalo en el formulario; la versión oficial puede tener costo y tarda más.",
+    "requiere_solicitud": true
+  },
+  {
+    "id": "baja",
+    "tramite": "Baja de materia",
+    "palabras_clave": ["baja", "dar de baja", "materia", "abandonar", "retirar", "curso", "darme"],
+    "respuesta": "Las bajas de materia tienen fecha límite según el calendario escolar del semestre. Crea una solicitud 'Baja de materia' indicando la clave del curso; tu coordinador de carrera la aprueba. Revisa antes cómo afecta tu carga mínima y tu beca.",
+    "requiere_solicitud": true
+  },
+  {
+    "id": "servicio_social",
+    "tramite": "Servicio social",
+    "palabras_clave": ["servicio", "social", "horas", "liberacion", "liberación", "programa", "proyecto"],
+    "respuesta": "Para servicio social necesitas tener el porcentaje de créditos requerido por tu plan. Registra tu programa con una solicitud 'Servicio social'; al terminar las horas, sube tu reporte final para pedir la liberación.",
+    "requiere_solicitud": true
+  },
+  {
+    "id": "titulacion",
+    "tramite": "Titulación",
+    "palabras_clave": ["titulacion", "titulación", "titulo", "título", "tesis", "egresar", "examen profesional", "opcion"],
+    "respuesta": "La titulación inicia con la revisión de tu expediente (créditos, servicio social e idioma). Agenda una cita con Servicios Escolares desde TrámITAM para revisar tu expediente y la opción de titulación.",
+    "requiere_solicitud": false
+  },
+  {
+    "id": "intercambio",
+    "tramite": "Intercambio académico",
+    "palabras_clave": ["intercambio", "extranjero", "revalidacion", "revalidación", "equivalencia", "movilidad", "convenio"],
+    "respuesta": "Para intercambio o revalidación de materias cursadas fuera, crea una solicitud 'Revalidación' adjuntando programa y calificaciones de la universidad de origen. La Oficina de Vinculación Internacional y tu coordinación la revisan.",
+    "requiere_solicitud": true
+  },
+  {
+    "id": "pagos",
+    "tramite": "Pagos y colegiaturas",
+    "palabras_clave": ["pago", "colegiatura", "factura", "recargo", "adeudo", "referencia", "cobro"],
+    "respuesta": "Las dudas de pagos, facturas o adeudos las atiende Tesorería. TrámITAM no procesa pagos; puedes agendar una cita con Tesorería o consultar tu estado de cuenta en el portal oficial.",
+    "requiere_solicitud": false
+  },
+  {
+    "id": "credencial",
+    "tramite": "Reposición de credencial",
+    "palabras_clave": ["credencial", "id", "reposicion", "reposición", "perdi", "perdí", "tarjeta", "acceso"],
+    "respuesta": "Si perdiste tu credencial, crea una solicitud 'Reposición de credencial'. Te avisaremos cuándo recogerla; mientras tanto puedes acceder al campus con identificación oficial.",
+    "requiere_solicitud": true
+  }
+]
