@@ -108,3 +108,37 @@ class AppointmentOut(BaseModel):
     notes: str
     status: str
     created_at: str
+
+
+class ChatIn(BaseModel):
+    """Pregunta del alumno al chatbot."""
+
+    mensaje: str = Field(..., min_length=2, max_length=500)
+
+    @field_validator("mensaje")
+    @classmethod
+    def strip_mensaje(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Escribe una pregunta de al menos 2 caracteres.")
+        return value
+
+
+class ChatOut(BaseModel):
+    """Respuesta del chatbot con el trámite identificado y la acción sugerida."""
+
+    respuesta: str
+    tramite_id: str | None = None
+    tramite: str | None = None
+    sugerir_solicitud: bool
+    sugerir_cita: bool
+    procedure_id: str = Field(..., description="Trámite de `procedures` donde el alumno puede agendar cita")
+    modo: Literal["base", "ia"]
+    score: float
+
+
+class ChatTopicOut(BaseModel):
+    """Trámite que conoce el chatbot (para preguntas rápidas)."""
+
+    id: str
+    tramite: str

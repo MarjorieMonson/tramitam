@@ -14,6 +14,9 @@ from app.schemas import (
     AppointmentCreateIn,
     AppointmentOut,
     AvailabilityResponseOut,
+    ChatIn,
+    ChatOut,
+    ChatTopicOut,
     ClassBlockOut,
     ProcedureOut,
     ScheduleUpdateIn,
@@ -30,6 +33,7 @@ from app.services.appointments import (
     list_student_classes,
     replace_student_classes,
 )
+from app.services.chatbot import responder, temas_sugeridos
 
 
 @asynccontextmanager
@@ -42,7 +46,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="TrámITAM API",
     version="1.0.0",
-    description="API para asistencia de trámites escolares ITAM y agendamiento de citas sin empalmes.",
+    description="API de TrámITAM: chatbot de trámites escolares 24/7 y agendamiento de citas sin empalmes.",
     lifespan=lifespan,
 )
 
@@ -62,6 +66,18 @@ app.add_middleware(
 def health_check() -> dict[str, str]:
     """Verifica que el servicio esté activo."""
     return {"status": "ok"}
+
+
+@app.post("/api/chat", response_model=ChatOut)
+def chat(payload: ChatIn) -> ChatOut:
+    """Responde una duda de trámites con la base de conocimiento (y Claude Haiku si hay API key)."""
+    return ChatOut(**responder(payload.mensaje))
+
+
+@app.get("/api/chat/topics", response_model=list[ChatTopicOut])
+def chat_topics() -> list[ChatTopicOut]:
+    """Devuelve los trámites que conoce el chatbot, para sugerir preguntas rápidas."""
+    return [ChatTopicOut(**tema) for tema in temas_sugeridos()]
 
 
 @app.get("/api/procedures", response_model=list[ProcedureOut])
