@@ -88,6 +88,16 @@
   cursor: default;
 }
 
+.navButton {
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navButton:hover:not(.navActive) {
+  background-color: var(--itam-green-soft);
+  color: var(--itam-green);
+}
+
 .navActive {
   background-color: var(--itam-green);
   color: #ffffff;
