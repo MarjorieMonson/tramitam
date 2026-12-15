@@ -316,6 +316,63 @@ El desglose completo de costos se encuentra en [docs/Costos_TramITAM.xlsx](docs/
 
 ![Desglose de costos de la aplicación TrámITAM](docs/costos-tramitam.jpg)
 
+### Costo de operación (incluye IA)
+
+Además del desarrollo, operar la aplicación en la nube costaría ≈ **$1,133 USD al año** (≈ $20,400 MXN):
+
+| Concepto | USD/año |
+|---|---:|
+| IA del chatbot (Claude Haiku 5.5, ≈ 495,000 mensajes a $0.000144 c/u) | 71.22 |
+| Infraestructura AWS para los microservicios propuestos ($88.50/mes) | 1,062.00 |
+| **Total de operación** | **1,133.22** |
+
+La IA es solo el 6 % del costo de operación: se usa Haiku (20 veces más barato que Sonnet), se manda solo el trámite encontrado como contexto (RAG), las respuestas se limitan a 4 oraciones y, si no hay clave o la IA falla, el bot responde con la base sin costo. Detalle mes por mes en [docs/costos-operacion-ia.md](docs/costos-operacion-ia.md) (`python scripts/costos.py`).
+
+## Estimado de personas usándola por mes
+
+| Variable | Valor |
+|---|---|
+| Población | 5,500 alumnos de licenciatura + 1,500 de posgrado + 40 del personal administrativo |
+| Adopción | 60 % en licenciatura y 35 % en posgrado → **3,825 usuarios base** |
+| Uso | 2.5 sesiones por usuario al mes, 4 mensajes al chatbot por sesión |
+| Temporada | factor por mes según el calendario escolar (inscripciones, finales, verano) |
+
+| Mes | Ene | Feb | Mar | Abr | May | Jun | Jul | Ago | Sep | Oct | Nov | Dic |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Personas** | 5,012 | 4,248 | 3,482 | 2,718 | 4,439 | 1,952 | 1,570 | 5,204 | 4,248 | 3,482 | 3,100 | 4,056 |
+
+- **Promedio: ≈ 3,600 personas al mes.** Pico de ≈ 5,200 en agosto (inicio de semestre) y mínimo de ≈ 1,600 en julio.
+- ≈ 495,000 mensajes al año al chatbot (base del costo de IA).
+- Pico de ≈ 7 sesiones simultáneas.
+
+Supuestos, fórmula y cálculo completo en [docs/estimacion-usuarios.md](docs/estimacion-usuarios.md) (`python scripts/estimacion_usuarios.py`).
+
+## Definición de pruebas
+
+Se definieron 3 pruebas con **pytest**; se ejecutan con `pytest -v` y en cada Pull Request. Hoy pasan **28 pruebas** con **96 %** de cobertura del backend.
+
+| # | Prueba | Tipo | Archivo | Qué garantiza |
+|---|---|---|---|---|
+| 1 | El asistente identifica el trámite | Unitaria | `tests/test_asistente.py` | Preguntas en lenguaje natural devuelven el trámite correcto; una pregunta fuera de tema sugiere cita; si la IA falla, responde con la base (CU-01). |
+| 2 | Citas sin empalmes | Reglas de negocio | `tests/test_appointments.py` | Una cita que choca con una clase o con otra reserva se rechaza con `409`; los límites exactos sí se permiten; cancelar libera el horario; el fin de semana no hay citas (CU-04). |
+| 3 | Ciclo de vida de una solicitud | Integración (API) | `tests/test_requests.py` | Folio y estado inicial correctos, recorrido completo hasta `cerrada` con historial, transiciones inválidas y estados finales rechazados con `409`, y métricas correctas (CU-02, CU-03, CU-05, CU-06). |
+
+Además, `tests/test_chatbot.py` verifica que `POST /api/chat` siempre sugiera un trámite que existe en el catálogo de citas. Datos de entrada, casos negativos y criterios de aceptación en [docs/pruebas.md](docs/pruebas.md).
+
+## Prácticas de DevOps
+
+| Práctica | Cómo se aplica |
+|---|---|
+| Control de versiones | GitHub Flow: `main` protegida, una rama por tarea, Pull Request con revisión de otro integrante, Conventional Commits y merge commit (sin squash). |
+| Integración continua | GitHub Actions ([ci.yml](.github/workflows/ci.yml)) en cada PR: `ruff check .`, `pytest` con cobertura mínima de 80 % y `npm run build` del frontend. Si algo falla, no se fusiona. |
+| Entrega continua | Al fusionar en `main` se despliega a staging; un tag `vX.Y.Z` con aprobación manual despliega a producción, sin tiempo de caída (rolling) y con rollback al tag anterior. |
+| Contenedores e IaC | Cada servicio en una imagen Docker; infraestructura de AWS definida con Terraform; configuración por variables de entorno (`TRAMITAM_DB`, `ANTHROPIC_API_KEY`, `TRAMITAM_MODEL`). |
+| Seguridad | Claves en GitHub Secrets y AWS Secrets Manager, nunca en el repo; Dependabot semanal para Python, npm y Actions; al LLM no se envían datos del alumno. |
+| Monitoreo | `/api/health` para el balanceador, logs y alarmas en CloudWatch, `/api/metrics` para indicadores de negocio y alerta de presupuesto. |
+| Trabajo con agentes | [AGENTS.md](AGENTS.md) y la skill de diseño dan el mismo contexto a todos; el código hecho con agentes pasa por el mismo PR y CI. |
+
+Detalle de cada práctica en [docs/devops.md](docs/devops.md).
+
 ## Cómo ejecutar el proyecto en local
 
 Consulta [AGENTS.md](AGENTS.md) para el detalle completo de dependencias y verificación, y [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo Git.
