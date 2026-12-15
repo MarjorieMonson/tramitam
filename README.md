@@ -15,6 +15,279 @@ La plataforma contempla tres capacidades principales:
 
 ## Casos de uso
 
+> Los endpoints citados corresponden al API del proyecto (ver sección [Arquitectura](#arquitectura)).
+
+### 1. Alcance
+
+TrámITAM es un portal web con chatbot que ayuda a los alumnos del ITAM con sus trámites escolares:
+resuelve dudas 24/7, registra solicitudes con folio, permite darles seguimiento y agenda citas en
+ventanilla **sin empalmes** con el horario de clases. El personal administrativo atiende las solicitudes
+y consulta métricas; un administrador mantiene la base de conocimiento del asistente.
+
+Son **7 casos de uso**:
+
+| ID | Caso de uso | Actor principal |
+|---|---|---|
+| CU-01 | Consultar al asistente | Alumno |
+| CU-02 | Crear solicitud | Alumno |
+| CU-03 | Dar seguimiento a una solicitud | Alumno |
+| CU-04 | Agendar cita | Alumno |
+| CU-05 | Actualizar estado de una solicitud | Personal administrativo |
+| CU-06 | Ver métricas | Personal administrativo |
+| CU-07 | Actualizar la base de conocimiento | Administrador del conocimiento |
+
+### 2. Actores
+
+| Actor | Tipo | Descripción |
+|---|---|---|
+| **Alumno** | Primario | Estudiante del ITAM que consulta dudas, registra solicitudes, les da seguimiento y agenda citas. |
+| **Personal administrativo** | Primario | Empleado de una ventanilla (Servicios Escolares, Tesorería, Coordinación Académica, Dirección Escolar) que atiende solicitudes y revisa indicadores. |
+| **Administrador del conocimiento** | Primario | Responsable de mantener actualizadas las respuestas de trámites que usa el chatbot. Puede ser la misma persona que el personal administrativo. |
+| **Claude Haiku (API de Anthropic)** | Secundario (sistema externo) | Redacta la respuesta del chatbot a partir de lo que encontró en la base. Es **opcional**: si no hay clave o falla, el sistema responde solo con la base. |
+
+### 3. Diagrama de casos de uso
+
+![Diagrama de casos de uso de TrámITAM](docs/diagrama-casos-de-uso.jpg)
+
+**Relaciones.** CU-02 (crear solicitud) y CU-04 (agendar cita) *extienden* a CU-01: cuando el asistente
+reconoce el trámite, ofrece continuar con cualquiera de las dos sin salir del chat. Claude Haiku es un
+actor secundario que solo apoya la redacción de CU-01. Los cambios de estado que hace el personal en
+CU-05 son los que el alumno consulta en CU-03.
+
+### 4. Especificación de casos de uso
+
+#### CU-01 · Consultar al asistente
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Alumno. **Secundario:** Claude Haiku. |
+| **Objetivo** | Obtener a cualquier hora una respuesta clara sobre un trámite escolar. |
+| **Precondiciones** | El portal está disponible. No requiere haber iniciado ninguna solicitud. |
+| **Disparador** | El alumno escribe una pregunta o elige una pregunta frecuente en el chat. |
+| **Postcondición** | El alumno recibe una respuesta y, si se reconoció el trámite, opciones para continuar. |
+
+**Flujo principal**
+1. El alumno abre la pestaña *Asistente 24/7* y escribe su pregunta (`POST /api/chat`).
+2. El sistema busca en la base de conocimiento el trámite más parecido (búsqueda TF-IDF).
+3. El sistema arma la respuesta con la información encontrada.
+4. Si hay clave de Claude Haiku, el sistema le pide redactar la respuesta con esa información.
+5. El chat muestra la respuesta, indica su origen (base de conocimiento o IA) y, si se reconoció el trámite, los botones **Crear solicitud** y **Agendar cita**.
+
+**Flujos alternos**
+- **A1 · Sin clave de IA o la IA falla (paso 4):** el sistema responde con el texto de la base y el flujo continúa normal; el alumno no nota error.
+- **A2 · Pregunta sin coincidencia (paso 2):** el sistema responde que no encontró el trámite, sugiere preguntas frecuentes y ofrece contactar a una ventanilla.
+- **A3 · Mensaje vacío o muy largo (paso 1):** el sistema lo rechaza con un mensaje de validación y no consulta nada.
+- **A4 · Servidor no disponible:** el chat muestra un mensaje de error en rojo y permite reintentar.
+- **A5 · El alumno elige una acción (paso 5):** continúa en CU-02 o CU-04 con el trámite ya precargado.
+
+**Reglas de negocio:** la respuesta se basa solo en la base de conocimiento; la IA nunca agrega trámites que no existan en ella.
+
+---
+
+#### CU-02 · Crear solicitud
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Alumno. |
+| **Objetivo** | Registrar formalmente un trámite y obtener un folio. |
+| **Precondiciones** | Existe el trámite en el catálogo (`GET /api/procedures`). |
+| **Disparador** | El alumno abre *Solicitudes* o pulsa **Crear solicitud** desde el chat. |
+| **Postcondición** | Existe una solicitud en estado **Recibida** con folio `SOL-AAAA-NNNN` y su primer registro en el historial. |
+
+**Flujo principal**
+1. El alumno abre el formulario (con el trámite precargado si viene del chat).
+2. Captura nombre, trámite, asunto y, opcionalmente, detalles.
+3. El sistema valida los datos en el navegador y en el servidor.
+4. El sistema guarda la solicitud (`POST /api/requests`) en estado *Recibida* y le asigna folio.
+5. La pantalla confirma con el folio visible y la agrega a la lista de seguimiento.
+
+**Flujos alternos**
+- **A1 · Datos inválidos (paso 3):** nombre menor a 2 caracteres o asunto menor a 4 → se marca el campo con su mensaje y no se envía (en el API responde `422`).
+- **A2 · Trámite inexistente (paso 4):** el API responde `404` y se muestra el error.
+- **A3 · Error de red (paso 4):** se conserva lo escrito y se muestra el error para reintentar.
+
+**Reglas de negocio:** toda solicitud nace en *Recibida*; el folio es único y consecutivo.
+
+---
+
+#### CU-03 · Dar seguimiento a una solicitud
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Alumno. |
+| **Objetivo** | Conocer en qué etapa va su solicitud y qué falta. |
+| **Precondiciones** | El alumno tiene al menos una solicitud o conoce un folio. |
+| **Disparador** | El alumno abre *Solicitudes* o busca un folio. |
+| **Postcondición** | El alumno ve estado actual, avance e historial. Si lo desea, puede cancelar. |
+
+**Flujo principal**
+1. El sistema lista las solicitudes del alumno, de la más reciente a la más antigua (`GET /api/requests`).
+2. El alumno elige una o busca por folio (`GET /api/requests/{folio}`).
+3. El sistema muestra estado, barra de avance, historial con fechas y comentarios del personal.
+
+**Flujos alternos**
+- **A1 · Folio inexistente (paso 2):** mensaje «No se encontró la solicitud…» (`404`).
+- **A2 · No hay solicitudes (paso 1):** estado vacío con invitación a crear la primera.
+- **A3 · Estado «Requiere información»:** se destaca un aviso de que el personal espera datos del alumno.
+- **A4 · El alumno cancela (después del paso 3):** si el estado lo permite, pulsa **Cancelar solicitud** y pasa a *Cancelada* (`PATCH /api/requests/{folio}/status`). En un estado final no se ofrece.
+
+---
+
+#### CU-04 · Agendar cita
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Alumno. |
+| **Objetivo** | Reservar atención en ventanilla sin chocar con sus clases. |
+| **Precondiciones** | El alumno tiene su horario semanal cargado (editable en la misma pantalla). |
+| **Disparador** | El alumno abre *Agendar cita* o pulsa **Agendar cita** desde el chat. |
+| **Postcondición** | Existe una cita *confirmada* con folio `TRM-AAAA-NNNN`, y ese bloque deja de estar disponible. |
+
+**Flujo principal**
+1. El alumno elige el trámite y la fecha.
+2. El sistema calcula los bloques de 30 min entre 09:00 y 17:00 y marca cada uno como disponible, empalmado con una clase u ocupado (`GET /api/appointments/availability`).
+3. El alumno selecciona un bloque disponible y captura su nombre.
+4. El sistema vuelve a validar y registra la cita (`POST /api/appointments`).
+5. La pantalla confirma con el folio y la agrega a *Mis citas*.
+
+**Flujos alternos**
+- **A1 · Fin de semana (paso 2):** se informa que las ventanillas atienden de lunes a viernes.
+- **A2 · Bloque que empalma con una clase (paso 4):** se rechaza con `409` indicando la materia.
+- **A3 · Bloque ya reservado, por otra persona o por el mismo alumno (paso 4):** se rechaza con `409`.
+- **A4 · Hora fuera de atención o con formato inválido (paso 4):** se rechaza con `400`/`422`.
+- **A5 · El alumno cancela una cita:** el bloque se libera (`DELETE /api/appointments/{id}`).
+
+**Reglas de negocio:** un límite exacto (la clase termina a las 10:00 y la cita empieza a las 10:00) **no** es empalme.
+
+---
+
+#### CU-05 · Actualizar estado de una solicitud
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Personal administrativo. |
+| **Objetivo** | Avanzar una solicitud conforme se atiende y dejar constancia. |
+| **Precondiciones** | La solicitud existe y no está en un estado final. |
+| **Disparador** | El personal revisa una solicitud y decide su siguiente paso. |
+| **Postcondición** | La solicitud queda en el nuevo estado y el historial registra quién, cuándo y con qué comentario. |
+
+**Flujo principal**
+1. El personal abre la solicitud por folio.
+2. El sistema muestra solo los estados a los que se puede pasar desde el actual.
+3. El personal elige uno y escribe un comentario opcional.
+4. El sistema valida la transición, actualiza el estado y agrega el evento al historial (`PATCH /api/requests/{folio}/status`).
+5. El alumno ve el cambio en CU-03.
+
+**Flujos alternos**
+- **A1 · Transición no permitida (paso 4):** el API responde `409` con la lista de estados permitidos; la solicitud no cambia.
+- **A2 · Solicitud en estado final (paso 2):** no se ofrece ningún cambio.
+- **A3 · Folio inexistente (paso 1):** `404`.
+- **A4 · Rechazo:** al pasar a *Rechazada*, el comentario explica el motivo para que el alumno lo vea.
+
+#### Máquina de estados de las solicitudes
+
+![Máquina de estados de las solicitudes](docs/maquina-de-estados.png)
+
+<details><summary>Código Mermaid del diagrama</summary>
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> recibida: CU-02 crear
+    recibida --> en_revision: personal toma el caso
+    recibida --> cancelada: alumno cancela
+
+    en_revision --> requiere_informacion: faltan datos o documentos
+    en_revision --> en_proceso: documentación completa
+    en_revision --> rechazada: no procede
+    en_revision --> cancelada: alumno cancela
+
+    requiere_informacion --> en_revision: alumno entrega lo pedido
+    requiere_informacion --> cancelada: alumno cancela
+
+    en_proceso --> requiere_informacion: se detecta faltante
+    en_proceso --> resuelta: trámite concluido
+
+    resuelta --> cerrada: alumno recibe o confirma
+
+    cerrada --> [*]
+    rechazada --> [*]
+    cancelada --> [*]
+```
+
+</details>
+
+| Estado | Significado | Siguientes estados permitidos | ¿Final? |
+|---|---|---|---|
+| `recibida` | Registrada, aún sin revisar | `en_revision`, `cancelada` | No |
+| `en_revision` | El personal valida los datos | `requiere_informacion`, `en_proceso`, `rechazada`, `cancelada` | No |
+| `requiere_informacion` | Se espera algo del alumno | `en_revision`, `cancelada` | No |
+| `en_proceso` | Se está elaborando el trámite | `requiere_informacion`, `resuelta` | No |
+| `resuelta` | Trámite concluido, pendiente de entrega | `cerrada` | No |
+| `cerrada` | Entregado, ciclo completo | — | **Sí** |
+| `rechazada` | No procede (con motivo) | — | **Sí** |
+| `cancelada` | El alumno desistió | — | **Sí** |
+
+Esta tabla es exactamente la que implementa `TRANSITIONS` en `app/services/requests.py`.
+
+---
+
+#### CU-06 · Ver métricas
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Personal administrativo. |
+| **Objetivo** | Medir la carga de trabajo y la efectividad del servicio. |
+| **Precondiciones** | Ninguna; si no hay datos se muestran ceros. |
+| **Disparador** | El personal abre la pestaña *Métricas*. |
+| **Postcondición** | Se muestran indicadores calculados al momento. |
+
+**Flujo principal**
+1. El personal abre *Métricas* (`GET /api/metrics`).
+2. El sistema cuenta las solicitudes por estado y por trámite, las abiertas, las resueltas o cerradas, la tasa de resolución y las citas confirmadas.
+3. La pantalla muestra tarjetas de indicadores y gráficas de barras.
+
+**Flujos alternos**
+- **A1 · Sin solicitudes (paso 2):** todo en cero y tasa de resolución 0 % (sin dividir entre cero).
+- **A2 · Error del servidor (paso 1):** mensaje de error en lugar de las gráficas.
+
+**Definiciones:** *abierta* = no está en estado final; *resuelta* = `resuelta` o `cerrada`; *tasa de resolución* = resueltas ÷ total.
+
+---
+
+#### CU-07 · Actualizar la base de conocimiento
+
+| Campo | Descripción |
+|---|---|
+| **Actor principal** | Administrador del conocimiento. |
+| **Objetivo** | Que el chatbot responda con información vigente de cada trámite. |
+| **Precondiciones** | Existe la base de conocimiento como datos estructurados editables. |
+| **Disparador** | Cambia un requisito, costo, horario o ubicación de un trámite. |
+| **Postcondición** | El asistente usa la información nueva a partir del siguiente arranque. |
+
+**Flujo principal**
+1. El administrador edita la entrada del trámite en los datos de la base (título, palabras clave, respuesta, requisitos).
+2. Ejecuta las pruebas (`pytest`) para comprobar que el chatbot sigue identificando bien los trámites.
+3. Integra el cambio mediante un Pull Request revisado por otro integrante.
+4. Al desplegar, el sistema recarga la base y reconstruye el índice de búsqueda.
+
+**Flujos alternos**
+- **A1 · Entrada con formato inválido (paso 2):** las pruebas fallan y el CI bloquea el merge.
+- **A2 · Dos trámites con palabras clave muy parecidas:** la prueba de identificación de trámite detecta la confusión y se ajustan las palabras clave.
+- **A3 · Se agrega un trámite nuevo:** además de la base de conocimiento, se da de alta en el catálogo para poder crear solicitudes y citas sobre él.
+
+### 5. Trazabilidad
+
+| Caso de uso | Pantalla | Endpoints | Código |
+|---|---|---|---|
+| CU-01 | Asistente 24/7 | `POST /api/chat` | `ChatPanel.tsx` |
+| CU-02 | Solicitudes (formulario) | `POST /api/requests` | `RequestForm.tsx`, `services/requests.py` |
+| CU-03 | Solicitudes (seguimiento) | `GET /api/requests`, `GET /api/requests/{folio}` | `RequestTracker.tsx` |
+| CU-04 | Agendar cita | `GET /api/appointments/availability`, `POST`/`DELETE /api/appointments` | `AppointmentBooking.tsx`, `services/appointments.py` |
+| CU-05 | Solicitudes (acciones del personal) | `PATCH /api/requests/{folio}/status` | `RequestTracker.tsx`, `services/requests.py` |
+| CU-06 | Métricas | `GET /api/metrics` | `MetricsPanel.tsx` |
+| CU-07 | — (se edita la base y se despliega) | — | base de conocimiento |
+
 ## Arquitectura
 
 ### Implementación actual (Arquitectura en capas)

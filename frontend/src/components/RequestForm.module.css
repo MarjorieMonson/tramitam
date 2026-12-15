@@ -1,0 +1,73 @@
+.card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+}
+.cardHeader { margin-bottom: 18px; }
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--itam-green);
+  margin-bottom: 6px;
+}
+.heading { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.description { margin-top: 4px; font-size: 0.9375rem; color: var(--text-secondary); }
+
+.success {
+  background-color: var(--itam-green-soft);
+  border: 1px solid var(--itam-green-border);
+  color: var(--itam-green-hover);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+.folio { font-weight: 700; font-variant-numeric: tabular-nums; }
+.error {
+  background-color: var(--conflict-bg);
+  border: 1px solid var(--conflict-border);
+  color: var(--conflict-text);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.label { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+.input[aria-invalid='true'] { border-color: var(--conflict-text); }
+.textarea { resize: vertical; min-height: 96px; }
+.hint { font-size: 0.8rem; color: var(--text-muted); }
+.fieldError { font-size: 0.8rem; color: var(--conflict-text); }
+
+.submit {
+  align-self: flex-start;
+  padding: 11px 22px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--itam-green);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.submit:hover:not(:disabled) { background-color: var(--itam-green-hover); }
+.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .card { padding: 16px; }
+  .submit { align-self: stretch; }
+}

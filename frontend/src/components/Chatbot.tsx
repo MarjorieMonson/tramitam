@@ -8,6 +8,7 @@ import styles from './Chatbot.module.css';
 interface ChatbotProps {
   procedures: Procedure[];
   onScheduleAppointment: (procedureId: string) => void;
+  onCreateRequest: (procedureId: string) => void;
 }
 
 const WELCOME: ChatMessage = {
@@ -24,7 +25,11 @@ const EXAMPLES = [
   '¿Cuántas horas de servicio social debo hacer?',
 ];
 
-export function Chatbot({ procedures, onScheduleAppointment }: ChatbotProps) {
+export function Chatbot({
+  procedures,
+  onScheduleAppointment,
+  onCreateRequest,
+}: ChatbotProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [draft, setDraft] = useState<string>('');
   const [sending, setSending] = useState<boolean>(false);
@@ -124,6 +129,13 @@ export function Chatbot({ procedures, onScheduleAppointment }: ChatbotProps) {
                   {message.response.tramite && (
                     <span className={styles.topicTag}>{message.response.tramite}</span>
                   )}
+                  <button
+                    type="button"
+                    className={styles.actionButton}
+                    onClick={() => onCreateRequest(message.response!.procedure_id)}
+                  >
+                    Crear solicitud
+                  </button>
                   <button
                     type="button"
                     className={styles.actionButton}

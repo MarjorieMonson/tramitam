@@ -10,7 +10,7 @@ import type { ChatResponse, ChatTopic } from '../types/chatbot';
 
 const STUDENT_ID = 'demo-itam';
 
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+export async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',

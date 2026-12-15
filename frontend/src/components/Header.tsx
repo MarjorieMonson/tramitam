@@ -1,6 +1,13 @@
 import styles from './Header.module.css';
 
-export type View = 'citas' | 'chatbot';
+export type View = 'citas' | 'chatbot' | 'requests' | 'metrics';
+
+const TABS: { id: View; label: string }[] = [
+  { id: 'citas', label: 'Agendar cita' },
+  { id: 'chatbot', label: 'Chatbot 24/7' },
+  { id: 'requests', label: 'Solicitudes' },
+  { id: 'metrics', label: 'Métricas' },
+];
 
 interface HeaderProps {
   activeView: View;
@@ -27,25 +34,17 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
         </div>
 
         <nav className={styles.nav} aria-label="Navegación principal">
-          <button
-            type="button"
-            className={`${styles.navItem} ${styles.navButton} ${activeView === 'citas' ? styles.navActive : ''}`}
-            aria-current={activeView === 'citas' ? 'page' : undefined}
-            onClick={() => onNavigate('citas')}
-          >
-            Agendar cita
-          </button>
-          <button
-            type="button"
-            className={`${styles.navItem} ${styles.navButton} ${activeView === 'chatbot' ? styles.navActive : ''}`}
-            aria-current={activeView === 'chatbot' ? 'page' : undefined}
-            onClick={() => onNavigate('chatbot')}
-          >
-            Chatbot 24/7
-          </button>
-          <span className={styles.navItem} title="Disponible en la siguiente fase">
-            Solicitudes <span className={styles.soonTag}>Pronto</span>
-          </span>
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`${styles.navItem} ${styles.navButton} ${activeView === tab.id ? styles.navActive : ''}`}
+              aria-current={activeView === tab.id ? 'page' : undefined}
+              onClick={() => onNavigate(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
         </nav>
       </div>
     </header>

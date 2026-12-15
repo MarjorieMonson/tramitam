@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import DEFAULT_STUDENT_ID, get_connection, init_db
+from app.routers.requests import router as requests_router
 from app.schemas import (
     AppointmentCreateIn,
     AppointmentOut,
@@ -60,6 +61,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(requests_router)
 
 
 @app.get("/api/health")
