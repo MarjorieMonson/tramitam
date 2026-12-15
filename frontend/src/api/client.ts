@@ -6,6 +6,7 @@ import type {
   ClassBlockInput,
   Procedure,
 } from '../types/appointments';
+import type { ChatResponse, ChatTopic } from '../types/chatbot';
 
 const STUDENT_ID = 'demo-itam';
 
@@ -86,4 +87,15 @@ export function cancelAppointment(appointmentId: number): Promise<void> {
     `/api/appointments/${appointmentId}?student_id=${encodeURIComponent(STUDENT_ID)}`,
     { method: 'DELETE' },
   );
+}
+
+export function sendChatMessage(mensaje: string): Promise<ChatResponse> {
+  return requestJson<ChatResponse>('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({ mensaje }),
+  });
+}
+
+export function fetchChatTopics(): Promise<ChatTopic[]> {
+  return requestJson<ChatTopic[]>('/api/chat/topics');
 }

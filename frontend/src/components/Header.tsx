@@ -1,6 +1,13 @@
 import styles from './Header.module.css';
 
-export function Header() {
+export type View = 'citas' | 'chatbot';
+
+interface HeaderProps {
+  activeView: View;
+  onNavigate: (view: View) => void;
+}
+
+export function Header({ activeView, onNavigate }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -20,12 +27,22 @@ export function Header() {
         </div>
 
         <nav className={styles.nav} aria-label="Navegación principal">
-          <span className={`${styles.navItem} ${styles.navActive}`}>
+          <button
+            type="button"
+            className={`${styles.navItem} ${styles.navButton} ${activeView === 'citas' ? styles.navActive : ''}`}
+            aria-current={activeView === 'citas' ? 'page' : undefined}
+            onClick={() => onNavigate('citas')}
+          >
             Agendar cita
-          </span>
-          <span className={styles.navItem} title="Disponible en la siguiente fase">
-            Chatbot 24/7 <span className={styles.soonTag}>Pronto</span>
-          </span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.navItem} ${styles.navButton} ${activeView === 'chatbot' ? styles.navActive : ''}`}
+            aria-current={activeView === 'chatbot' ? 'page' : undefined}
+            onClick={() => onNavigate('chatbot')}
+          >
+            Chatbot 24/7
+          </button>
           <span className={styles.navItem} title="Disponible en la siguiente fase">
             Solicitudes <span className={styles.soonTag}>Pronto</span>
           </span>

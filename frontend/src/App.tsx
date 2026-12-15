@@ -11,7 +11,9 @@ import {
 import styles from './App.module.css';
 import { AppointmentBooking } from './components/AppointmentBooking';
 import { AppointmentsList } from './components/AppointmentsList';
+import { Chatbot } from './components/Chatbot';
 import { Header } from './components/Header';
+import type { View } from './components/Header';
 import { SchedulePanel } from './components/SchedulePanel';
 import type {
   Appointment,
@@ -33,6 +35,7 @@ function getNextBusinessDayIso(): string {
 }
 
 export function App() {
+  const [view, setView] = useState<View>('citas');
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [selectedProcedureId, setSelectedProcedureId] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(getNextBusinessDayIso);
@@ -172,43 +175,58 @@ export function App() {
     }
   }
 
+  function handleScheduleFromChat(procedureId: string) {
+    if (procedures.some((proc) => proc.id === procedureId)) {
+      setSelectedProcedureId(procedureId);
+    }
+    setView('citas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <div className={styles.page}>
-      <Header />
+      <Header activeView={view} onNavigate={setView} />
 
       <main className={styles.main}>
-        {loadingInitial ? (
-          <div className={styles.loadingState}>Cargando trámites y horario escolar...</div>
-        ) : (
-          <div className={styles.grid}>
-            <AppointmentBooking
-              procedures={procedures}
-              selectedProcedureId={selectedProcedureId}
-              selectedDate={selectedDate}
-              availability={availability}
-              loadingAvailability={loadingAvailability}
-              submitting={submitting}
-              lastBooked={lastBooked}
-              errorMessage={errorMessage}
-              onSelectProcedure={setSelectedProcedureId}
-              onSelectDate={setSelectedDate}
-              onBook={handleBook}
-            />
+        {/* Las dos vistas se quedan montadas para no perder la conversación al cambiar de pestaña. */}
+        <div hidden={view !== 'chatbot'}>
+          <Chatbot procedures={procedures} onScheduleAppointment={handleScheduleFromChat} />
+        </div>
 
-            <aside className={styles.sidebar} aria-label="Resumen de citas y horario">
-              <AppointmentsList
-                appointments={appointments}
-                cancelingId={cancelingId}
-                onCancel={handleCancelAppointment}
+        <div hidden={view !== 'citas'}>
+          {loadingInitial ? (
+            <div className={styles.loadingState}>Cargando trámites y horario escolar...</div>
+          ) : (
+            <div className={styles.grid}>
+              <AppointmentBooking
+                procedures={procedures}
+                selectedProcedureId={selectedProcedureId}
+                selectedDate={selectedDate}
+                availability={availability}
+                loadingAvailability={loadingAvailability}
+                submitting={submitting}
+                lastBooked={lastBooked}
+                errorMessage={errorMessage}
+                onSelectProcedure={setSelectedProcedureId}
+                onSelectDate={setSelectedDate}
+                onBook={handleBook}
               />
-              <SchedulePanel
-                classes={classes}
-                saving={savingSchedule}
-                onSaveSchedule={handleSaveSchedule}
-              />
-            </aside>
-          </div>
-        )}
+
+              <aside className={styles.sidebar} aria-label="Resumen de citas y horario">
+                <AppointmentsList
+                  appointments={appointments}
+                  cancelingId={cancelingId}
+                  onCancel={handleCancelAppointment}
+                />
+                <SchedulePanel
+                  classes={classes}
+                  saving={savingSchedule}
+                  onSaveSchedule={handleSaveSchedule}
+                />
+              </aside>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
