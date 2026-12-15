@@ -316,62 +316,61 @@ El desglose completo de costos se encuentra en [docs/Costos_TramITAM.xlsx](docs/
 
 ![Desglose de costos de la aplicación TrámITAM](docs/costos-tramitam.jpg)
 
-### Costo de operación (incluye IA)
+## Costos de operación con IA
 
-Además del desarrollo, operar la aplicación en la nube costaría ≈ **$1,133 USD al año** (≈ $20,400 MXN):
+Además del costo de desarrollo, es importante dimensionar cuánto costaría **mantener en operación mensual** la plataforma desplegada en la nube junto con el uso de inteligencia artificial en el chatbot.
 
-| Concepto | USD/año |
-|---|---:|
-| IA del chatbot (Claude Haiku 5.5, ≈ 495,000 mensajes a $0.000144 c/u) | 71.22 |
-| Infraestructura AWS para los microservicios propuestos ($88.50/mes) | 1,062.00 |
-| **Total de operación** | **1,133.22** |
+El análisis proyecta un costo operativo total aproximado de **$1,133.22 USD al año** (≈ **$20,398 MXN**, asumiendo 18 MXN/USD), donde la infraestructura fija representa casi todo el gasto y la IA apenas el **6 %**:
 
-La IA es solo el 6 % del costo de operación: se usa Haiku (20 veces más barato que Sonnet), se manda solo el trámite encontrado como contexto (RAG), las respuestas se limitan a 4 oraciones y, si no hay clave o la IA falla, el bot responde con la base sin costo. Detalle mes por mes en [docs/costos-operacion-ia.md](docs/costos-operacion-ia.md) (`python scripts/costos.py`).
+| Concepto | Costo anual (USD) | Notas clave |
+|---|---:|---|
+| IA del chatbot (Claude Haiku 5.5) | 71.22 | ≈ 495,472 mensajes/año a **$0.000144 USD/mensaje** (≈ 20× más barato que Sonnet) |
+| Infraestructura AWS (microservicios) | 1,062.00 | **$88.50 USD/mes** (ECS Fargate, RDS PostgreSQL, EventBridge + SQS, ALB, SES, CloudWatch, S3/CloudFront) |
+| **Total de operación anual** | **1,133.22** | ≈ **$0.97 MXN** por usuario activo al mes (sumando mantenimiento) |
 
-## Estimado de personas usándola por mes
+Para mantener el gasto de IA acotado en `app/assistant.py`, se limita `max_tokens = 300`, se desactiva el razonamiento interno (`thinking: disabled`), se envía únicamente el trámite recuperado (RAG) y, si no hay clave o la API falla, el bot responde con la base de conocimiento local a costo **$0**. Se estima además un ahorro de ≈ 300 horas/mes en atención de ventanilla al resolver el 60 % de las consultas frecuentes.
 
-| Variable | Valor |
-|---|---|
-| Población | 5,500 alumnos de licenciatura + 1,500 de posgrado + 40 del personal administrativo |
-| Adopción | 60 % en licenciatura y 35 % en posgrado → **3,825 usuarios base** |
-| Uso | 2.5 sesiones por usuario al mes, 4 mensajes al chatbot por sesión |
-| Temporada | factor por mes según el calendario escolar (inscripciones, finales, verano) |
+Para consultar el desglose mes a mes, precios por servicio y escenarios de crecimiento (reproducibles con `python scripts/costos.py`), revisa [docs/costos-operacion-ia.md](docs/costos-operacion-ia.md).
 
-| Mes | Ene | Feb | Mar | Abr | May | Jun | Jul | Ago | Sep | Oct | Nov | Dic |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Personas** | 5,012 | 4,248 | 3,482 | 2,718 | 4,439 | 1,952 | 1,570 | 5,204 | 4,248 | 3,482 | 3,100 | 4,056 |
+## Estimación de usuarios activos
 
-- **Promedio: ≈ 3,600 personas al mes.** Pico de ≈ 5,200 en agosto (inicio de semestre) y mínimo de ≈ 1,600 en julio.
-- ≈ 495,000 mensajes al año al chatbot (base del costo de IA).
-- Pico de ≈ 7 sesiones simultáneas.
+Para dimensionar la carga esperada del sistema y calcular tanto el volumen de mensajes al chatbot como la capacidad necesaria de servidores, se modeló la población activa mensual del ITAM a lo largo del calendario escolar.
 
-Supuestos, fórmula y cálculo completo en [docs/estimacion-usuarios.md](docs/estimacion-usuarios.md) (`python scripts/estimacion_usuarios.py`).
+A partir de una matrícula estimada de **5,500 alumnos de licenciatura** (60 % de adopción), **1,500 de posgrado** (35 % de adopción) y **40 integrantes de personal administrativo**, se obtienen **3,825 usuarios base** con un promedio de **2.5 sesiones/mes** y **4 mensajes al bot por sesión**, modulados por un factor estacional mensual:
 
-## Definición de pruebas
+| Indicador | Estimación | Detalle |
+|---|---:|---|
+| **Usuarios activos promedio** | **≈ 3,600 / mes** | Mínimo de **1,570** en julio (verano) y pico de **5,204** en agosto (inicio de semestre) |
+| **Volumen anual del chatbot** | **≈ 495,472 mensajes** | Pico mensual en agosto (**88,468 mensajes**) y enero (**80,192 mensajes**) |
+| **Concurrencia pico estimada** | **≈ 7 sesiones simultáneas** | Base para dimensionar contenedores e infraestructura sin sobredimensionar |
 
-Se definieron 3 pruebas con **pytest**; se ejecutan con `pytest -v` y en cada Pull Request. Hoy pasan **28 pruebas** con **96 %** de cobertura del backend.
+Para ver los supuestos completos, la fórmula empleada, la tabla de los 12 meses y el plan de validación post-lanzamiento (reproducible con `python scripts/estimacion_usuarios.py`), consulta [docs/estimacion-usuarios.md](docs/estimacion-usuarios.md).
 
-| # | Prueba | Tipo | Archivo | Qué garantiza |
-|---|---|---|---|---|
-| 1 | El asistente identifica el trámite | Unitaria | `tests/test_asistente.py` | Preguntas en lenguaje natural devuelven el trámite correcto; una pregunta fuera de tema sugiere cita; si la IA falla, responde con la base (CU-01). |
-| 2 | Citas sin empalmes | Reglas de negocio | `tests/test_appointments.py` | Una cita que choca con una clase o con otra reserva se rechaza con `409`; los límites exactos sí se permiten; cancelar libera el horario; el fin de semana no hay citas (CU-04). |
-| 3 | Ciclo de vida de una solicitud | Integración (API) | `tests/test_requests.py` | Folio y estado inicial correctos, recorrido completo hasta `cerrada` con historial, transiciones inválidas y estados finales rechazados con `409`, y métricas correctas (CU-02, CU-03, CU-05, CU-06). |
+## Prácticas de DevOps y Pruebas propuestas
 
-Además, `tests/test_chatbot.py` verifica que `POST /api/chat` siempre sugiera un trámite que existe en el catálogo de citas. Datos de entrada, casos negativos y criterios de aceptación en [docs/pruebas.md](docs/pruebas.md).
+Para asegurar la estabilidad del código en equipo, automatizar verificaciones en cada cambio y planear la validación antes de un eventual despliegue real, el proyecto combina prácticas de DevOps con una estrategia de pruebas automatizadas y pruebas propuestas para siguientes iteraciones.
 
-## Prácticas de DevOps
+### Prácticas de DevOps
 
-| Práctica | Cómo se aplica |
-|---|---|
-| Control de versiones | GitHub Flow: `main` protegida, una rama por tarea, Pull Request con revisión de otro integrante, Conventional Commits y merge commit (sin squash). |
-| Integración continua | GitHub Actions ([ci.yml](.github/workflows/ci.yml)) en cada PR: `ruff check .`, `pytest` con cobertura mínima de 80 % y `npm run build` del frontend. Si algo falla, no se fusiona. |
-| Entrega continua | Al fusionar en `main` se despliega a staging; un tag `vX.Y.Z` con aprobación manual despliega a producción, sin tiempo de caída (rolling) y con rollback al tag anterior. |
-| Contenedores e IaC | Cada servicio en una imagen Docker; infraestructura de AWS definida con Terraform; configuración por variables de entorno (`TRAMITAM_DB`, `ANTHROPIC_API_KEY`, `TRAMITAM_MODEL`). |
-| Seguridad | Claves en GitHub Secrets y AWS Secrets Manager, nunca en el repo; Dependabot semanal para Python, npm y Actions; al LLM no se envían datos del alumno. |
-| Monitoreo | `/api/health` para el balanceador, logs y alarmas en CloudWatch, `/api/metrics` para indicadores de negocio y alerta de presupuesto. |
-| Trabajo con agentes | [AGENTS.md](AGENTS.md) y la skill de diseño dan el mismo contexto a todos; el código hecho con agentes pasa por el mismo PR y CI. |
+El flujo de trabajo aplica **GitHub Flow** con rama `main` protegida, ramas por tarea, **Conventional Commits**, revisión obligatoria en Pull Requests y **merge commits** para conservar el historial de cada integrante:
 
-Detalle de cada práctica en [docs/devops.md](docs/devops.md).
+- **Integración continua (CI)**: definida en [.github/workflows/ci.yml](.github/workflows/ci.yml), ejecuta en paralelo `ruff check .`, `pytest` (exigiendo ≥ 80 % de cobertura) y `npm run build` sobre TypeScript estricto y Vite.
+- **Entrega continua, contenedores e IaC (propuesto para AWS)**: empaquetado en Docker, despliegue rolling en ECS con Terraform, frontend estático en S3 + CloudFront, staging automático al fusionar en `main` y producción por tag `vX.Y.Z` con aprobación manual.
+- **Seguridad, observabilidad y agentes**: gestión de secretos vía GitHub Secrets / AWS Secrets Manager, alertas de dependencias con Dependabot, monitoreo con `/api/health`, `/api/metrics` y CloudWatch, además de contexto compartido en [AGENTS.md](AGENTS.md) y [.agents/skills/frontend/SKILL.md](.agents/skills/frontend/SKILL.md).
+
+Para profundizar en el pipeline completo, seguridad y operación en nube, consulta [docs/devops.md](docs/devops.md).
+
+### Pruebas propuestas
+
+Actualmente el backend cuenta con **28 pruebas automatizadas en `pytest`** (**96 % de cobertura**, superando el mínimo de 80 % exigido en CI) que se ejecutan con bases SQLite temporales y sin depender de internet ni de `ANTHROPIC_API_KEY`:
+
+| Suite | Archivo | Cobertura principal |
+|---|---|---|
+| Asistente y chatbot (14 pruebas) | [tests/test_asistente.py](tests/test_asistente.py) y [tests/test_chatbot.py](tests/test_chatbot.py) | Identificación de trámites, respaldo sin IA, validación `422` y coincidencia con el catálogo (CU-01) |
+| Citas sin empalmes (5 pruebas) | [tests/test_appointments.py](tests/test_appointments.py) | Rechazo `409` por choque con clases o ventanilla ocupada, límites exactos válidos, fines de semana y liberación al cancelar (CU-04) |
+| Solicitudes y métricas (9 pruebas) | [tests/test_requests.py](tests/test_requests.py) | Folios, máquina de estados, historial completo, rechazo `409` en transiciones inválidas y métricas (CU-02, CU-03, CU-05, CU-06) |
+
+Para la siguiente iteración se proponen **pruebas adicionales**: componentes frontend con **Vitest + Testing Library**, pruebas de carga con **Locust** (50 usuarios simultáneos, p95 < 2 s), pruebas de usabilidad con alumnos y validación de calidad de respuestas de IA con Servicios Escolares (≥ 90 % de acierto). Para revisar los casos de entrada, resultados esperados y criterios de aceptación completos, consulta [docs/pruebas.md](docs/pruebas.md).
 
 ## Cómo ejecutar el proyecto en local
 
