@@ -8,6 +8,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from app.requests_db import ensure_requests_schema
+
 DEFAULT_STUDENT_ID = "demo-itam"
 
 SEED_PROCEDURES: list[tuple[str, str, str, str, int, str]] = [
@@ -119,6 +121,7 @@ def init_db(db_path: str | None = None) -> None:
             );
             """
         )
+        ensure_requests_schema(conn)
 
         existing_procedures = conn.execute("SELECT COUNT(*) FROM procedures").fetchone()[0]
         if existing_procedures == 0:

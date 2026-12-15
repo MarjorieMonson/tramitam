@@ -27,3 +27,12 @@
 
   --shadow-card: 0 2px 10px rgba(28, 37, 44, 0.05);
 }
+
+:root {
+  --warn-bg: #FFF6E0;
+  --warn-border: #F0D9A0;
+  --warn-text: #8A5A00;
+  --info-bg: #EAF1F8;
+  --info-border: #B9D0E6;
+  --info-text: #1F4E79;
+}
