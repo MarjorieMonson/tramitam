@@ -1,0 +1,414 @@
+.card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+}
+
+.cardHeader {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--itam-green);
+  margin-bottom: 6px;
+}
+
+.heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.description {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.successBanner {
+  background-color: var(--itam-green-soft);
+  border: 1px solid var(--itam-green-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  color: var(--itam-green-hover);
+}
+
+.successHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.successDate {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.successDetail {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.step:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.stepLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepBadge {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background-color: var(--itam-green);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.stepTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.procedureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.procedureCard {
+  text-align: left;
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.procedureCard:hover {
+  border-color: var(--itam-green-border);
+  background-color: var(--bg-cream-muted);
+}
+
+.procedureActive {
+  background-color: var(--itam-green-soft);
+  border-color: var(--itam-green);
+  box-shadow: inset 0 0 0 1px var(--itam-green);
+}
+
+.procedureTop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.procedureName {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.deptTag {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--itam-green);
+  background-color: rgba(0, 104, 71, 0.08);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.procedureDesc {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.procedureLoc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+
+.dateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dateSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.dateHuman {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.counters {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.dotAvailable {
+  background-color: var(--itam-green);
+}
+
+.dotConflict {
+  background-color: var(--conflict-text);
+}
+
+.dotOccupied {
+  background-color: var(--occupied-text);
+}
+
+.slotsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slotButton {
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.slotAvailable {
+  background-color: var(--bg-cream);
+  border-color: var(--itam-green-border);
+  cursor: pointer;
+}
+
+.slotAvailable:hover {
+  background-color: var(--itam-green-soft);
+  border-color: var(--itam-green);
+  transform: translateY(-1px);
+}
+
+.slotSelected {
+  background-color: var(--itam-green);
+  border-color: var(--itam-green);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.slotSelected .slotMeta {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.slotConflict {
+  background-color: var(--conflict-bg);
+  border-color: var(--conflict-border);
+  color: var(--conflict-text);
+  cursor: not-allowed;
+}
+
+.slotOccupied {
+  background-color: var(--occupied-bg);
+  border-color: var(--border-subtle);
+  color: var(--occupied-text);
+  cursor: not-allowed;
+}
+
+.slotTime {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotMeta {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyBox {
+  background-color: var(--bg-cream);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input {
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.input:focus {
+  border-color: var(--itam-green);
+  background-color: #ffffff;
+  outline: none;
+}
+
+.errorBox {
+  background-color: var(--conflict-bg);
+  border: 1px solid var(--conflict-border);
+  color: var(--conflict-text);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+}
+
+.submitBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.selectionHint {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.primaryButton {
+  background-color: var(--itam-green);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 11px 22px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background-color: var(--itam-green-hover);
+}
+
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: 18px;
+  }
+
+  .procedureGrid,
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .slotsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dateSummary {
+    align-items: flex-start;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}
