@@ -1,0 +1,114 @@
+.header {
+  background-color: var(--surface-card);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--itam-green);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.campusBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--itam-green);
+  background-color: var(--itam-green-soft);
+  border: 1px solid var(--itam-green-border);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.navItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background-color: var(--bg-cream);
+  border: 1px solid transparent;
+  cursor: default;
+}
+
+.navActive {
+  background-color: var(--itam-green);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.soonTag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-cream-muted);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 14px 16px;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+}
