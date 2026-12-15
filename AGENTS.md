@@ -6,7 +6,7 @@ Guía de contexto, instalación, ejecución y convenciones para agentes de códi
 **TrámITAM** es una aplicación web con chatbot integrado para estudiantes del ITAM (proyecto académico de *Ingeniería de Software · 2026*, no orientado a producción real).
 
 Funcionalidades principales:
-- **Resolución de dudas 24/7** *(pendiente de integrar)*: el chatbot responderá preguntas frecuentes sobre trámites escolares (inscripción de materias, pago de colegiatura, horarios de inscripción, constancias, bajas, etc.) a partir de una base de conocimiento y, opcionalmente, redacción con IA.
+- **Resolución de dudas 24/7** *(implementado)*: el chatbot responde preguntas sobre trámites escolares (constancias, kárdex, bajas, servicio social, titulación, intercambio, pagos, credencial) a partir de una base de conocimiento con búsqueda TF-IDF y, opcionalmente, redacción con Claude Haiku. Cada respuesta sugiere el trámite de `procedures` donde el alumno puede agendar cita.
 - **Gestión y seguimiento de solicitudes** *(pendiente de integrar)*: registro de solicitudes de trámites con folio y consulta de su estado.
 - **Agendamiento de citas sin empalmes** *(implementado en esqueleto inicial)*: permite seleccionar un trámite administrativo, revisar disponibilidad por día y agendar cita verificando que **no choque con el horario de clases del alumno** ni con citas ya reservadas.
 
@@ -23,22 +23,26 @@ Funcionalidades principales:
 - **Calidad y pruebas**:
   - **Pytest** `8.*`, **pytest-cov** `6.*` y **httpx** `0.27.*` (`TestClient` de FastAPI).
   - **Ruff** `0.8.*` para linting/formato (`line-length = 110`, reglas `E`, `F`, `I`, `UP`, `B` con `B008` ignorada).
-- **IA / Chatbot (planeado con respaldo local)**:
-  - Búsqueda sobre base de conocimiento local (p. ej. TF-IDF) + integración opcional con Claude Haiku (`ANTHROPIC_API_KEY`, `TRAMITAM_MODEL` en [.env.example](.env.example)). La app **debe funcionar completamente** aunque `ANTHROPIC_API_KEY` esté vacío.
+- **IA / Chatbot (con respaldo local)**:
+  - Búsqueda TF-IDF sobre la base de conocimiento [app/data/faq.json](app/data/faq.json) ([app/knowledge.py](app/knowledge.py)) + integración opcional con Claude Haiku en [app/assistant.py](app/assistant.py) (`ANTHROPIC_API_KEY`, `TRAMITAM_MODEL` en [.env.example](.env.example)). La app **funciona completamente** aunque `ANTHROPIC_API_KEY` esté vacío: si no hay clave o falla la IA, responde con el texto de la base.
 
 ## 3. Estructura del repositorio
 - `app/`: backend FastAPI.
-  - [app/main.py](app/main.py): aplicación FastAPI (`app.main:app`), CORS y endpoints REST (`/api/health`, `/api/procedures`, `/api/schedule`, `/api/appointments/availability`, `/api/appointments`).
+  - [app/main.py](app/main.py): aplicación FastAPI (`app.main:app`), CORS y endpoints REST (`/api/health`, `/api/chat`, `/api/chat/topics`, `/api/procedures`, `/api/schedule`, `/api/appointments/availability`, `/api/appointments`).
+  - [app/knowledge.py](app/knowledge.py) y [app/data/faq.json](app/data/faq.json): base de conocimiento de trámites y búsqueda TF-IDF.
+  - [app/assistant.py](app/assistant.py): asistente que combina la búsqueda con Claude Haiku (opcional) y degradación elegante.
   - [app/db.py](app/db.py): conexión SQLite, esquema de tablas y datos semilla (`procedures`, `class_schedules`).
   - [app/schemas.py](app/schemas.py): esquemas Pydantic v2 de entrada/salida.
   - [app/services/appointments.py](app/services/appointments.py): cálculo de bloques horarios (09:00–17:00, cada 30 min) y validación anti-empalmes.
+  - [app/services/chatbot.py](app/services/chatbot.py): conecta el asistente con el catálogo de citas (`PROCEDIMIENTO_POR_TRAMITE`). Si agregas un trámite a `faq.json`, agrégalo también a ese diccionario.
 - `frontend/`: aplicación React + TypeScript + Vite.
-  - [frontend/src/App.tsx](frontend/src/App.tsx): vista principal de agendamiento de citas, lista de citas y editor rápido de horario escolar.
+  - [frontend/src/App.tsx](frontend/src/App.tsx): cambia entre las vistas **Agendar cita** (agendamiento, lista de citas y editor de horario) y **Chatbot 24/7**. Ambas se quedan montadas para no perder la conversación.
   - [frontend/src/api/client.ts](frontend/src/api/client.ts): cliente HTTP tipado hacia `/api/*`.
   - [frontend/src/types/appointments.ts](frontend/src/types/appointments.ts): interfaces TypeScript alineadas con los esquemas del backend.
-  - `frontend/src/components/`: componentes (`Header`, `AppointmentBooking`, `SchedulePanel`, `AppointmentsList`) con su respectivo `*.module.css`.
+  - [frontend/src/types/chatbot.ts](frontend/src/types/chatbot.ts): tipos del chatbot alineados con `ChatIn`/`ChatOut` de [app/schemas.py](app/schemas.py).
+  - `frontend/src/components/`: componentes (`Header`, `Chatbot`, `AppointmentBooking`, `SchedulePanel`, `AppointmentsList`) con su respectivo `*.module.css`.
   - [frontend/src/styles/tokens.css](frontend/src/styles/tokens.css) y [frontend/src/styles/global.css](frontend/src/styles/global.css).
-- `tests/`: pruebas automatizadas con `pytest` ([tests/test_appointments.py](tests/test_appointments.py)).
+- `tests/`: pruebas automatizadas con `pytest` ([tests/test_appointments.py](tests/test_appointments.py), [tests/test_asistente.py](tests/test_asistente.py), [tests/test_chatbot.py](tests/test_chatbot.py)).
 - `.agents/skills/frontend/SKILL.md`: skill de diseño UI/UX para mantener consistencia en toda la app.
 - [CONTRIBUTING.md](CONTRIBUTING.md): flujo GitHub Flow y orden de PRs del equipo.
 
