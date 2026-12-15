@@ -35,6 +35,14 @@ En esta propuesta, las interacciones ingresan a través de un **bus de eventos**
   1. **Solicitar información de procedimientos**: consulta directamente la **Base de conocimientos** institucional para responder al alumno.
   2. **Agendar cita**: envía la petición al **Servicio de citas** (`DB de citas`) para verificar disponibilidad. Si existe espacio compatible, emite un evento de **cita agendada exitosamente**; en caso contrario, emite un evento de **fallo al agendar cita**. Ambos resultados pasan al **Servicio de notificaciones** (`DB de notificaciones`), encargado de comunicar la respuesta final al usuario.
 
+## Costos de la aplicación
+
+El costo estimado total de la aplicación es de **$93,256.25**, considerando un equipo integrado por **Desarrollador**, **Senior Dev**, **PM** y **Diseñador** con una duración estimada de **77 días**.
+
+El desglose completo de costos se encuentra en [docs/Costos_TramITAM.xlsx](docs/Costos_TramITAM.xlsx).
+
+![Desglose de costos de la aplicación TrámITAM](docs/costos-tramitam.jpg)
+
 ## Cómo ejecutar el proyecto en local
 
 Consulta [AGENTS.md](AGENTS.md) para el detalle completo de dependencias y verificación, y [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo Git.
